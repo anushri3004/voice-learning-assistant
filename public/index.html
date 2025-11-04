@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>VoiceBot Math — PirateParrot & SunnySquirrel</title>
+  <link rel="stylesheet" href="voicebot-style.css" />
+  <style>
+/* Colorful kid-friendly UI */
+:root {
+  /* Colorblind-friendly palette with fun colors */
+  --primary-blue: #0066CC;
+  --primary-blue-hover: #0052A3;
+  --success-green: #00AA00;
+  --warning-orange: #FF8800;
+  --bg-main: #FFFFFF;
+  --bg-secondary: #F5F5F5;
+  --bg-chat: #FAFAFA;
+  --text-primary: #000000;
+  --text-secondary: #666666;
+  --border: #DDDDDD;
+  --user-msg-bg: #E8F0FE;
+  --assistant-msg-bg: #F5F5F5;
+
+  /* Fun gradient colors for kids */
+  --gradient-start: #FFE5E5;
+  --gradient-mid1: #E5F3FF;
+  --gradient-mid2: #FFF9E5;
+  --gradient-end: #F0E5FF;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: linear-gradient(135deg,
+    var(--gradient-start) 0%,
+    var(--gradient-mid1) 33%,
+    var(--gradient-mid2) 66%,
+    var(--gradient-end) 100%);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Main container - full viewport */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Header */
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(221, 221, 221, 0.5);
+  background: linear-gradient(135deg, #b8c9f5 0%, #d4b5e8 50%, #f5c9e0 100%);
+  gap: 12px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.4) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.3) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #2d3748;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+/* Settings panel */
+.settings-panel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+/* Character selection */
+.characters {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+}
+
+.character-btn {
+  background: rgba(255, 255, 255, 0.9);
+  border: 3px solid rgba(221, 221, 221, 0.6);
+  border-radius: 16px;
+  padding: 16px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.3s ease;
+  min-width: 140px;
+  width: 140px;
+  min-height: 140px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.character-btn:hover {
+  border-color: var(--primary-blue);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 16px rgba(0, 102, 204, 0.2);
+}
+
+.character-btn.selected {
+  background: var(--primary-blue);
+  border-color: var(--primary-blue);
+  color: white;
+  box-shadow: 0 6px 20px rgba(0, 102, 204, 0.4);
+}
+
+.avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.avatar img {
+  width: 70px;
+  height: 70px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  background: white;
+  padding: 4px;
+}
+
+.character-btn.selected .avatar img {
+  border: 3px solid white;
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.3);
+}
+
+.avatar .name {
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: visible;
+}
+
+.character-btn.selected .avatar .name {
+  color: white;
+}
+
+/* Subject selection */
+.subject-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.subject-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--bg-secondary);
+  border: 2px solid var(--border);
+  font-weight: 500;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.subject-btn:hover {
+  border-color: var(--primary-blue);
+}
+
+.subject-btn.selected {
+  background: var(--primary-blue);
+  border-color: var(--primary-blue);
+  color: white;
+}
+
+/* Name input */
+.name-input-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.name-input-group input {
+  padding: 8px 12px;
+  font-size: 14px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  background: var(--bg-main);
+  min-width: 150px;
+}
+
+.name-input-group input:focus {
+  outline: none;
+  border-color: var(--primary-blue);
+}
+
+#saveName {
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  background: var(--primary-blue);
+  color: white;
+  border: none;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+#saveName:hover {
+  background: var(--primary-blue-hover);
+}
+
+/* Chat container */
+.chat-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
+}
+
+/* Chat messages area */
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: white;
+}
+
+/* Message bubble */
+.message {
+  display: flex;
+  gap: 12px;
+  max-width: 80%;
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.message.user {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.message.assistant {
+  align-self: flex-start;
+}
+
+.message-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.message.user .message-avatar {
+  background: var(--primary-blue);
+  color: white;
+}
+
+.message.assistant .message-avatar {
+  background: var(--success-green);
+  color: white;
+}
+
+.message-content {
+  background: var(--assistant-msg-bg);
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.message.user .message-content {
+  background: var(--user-msg-bg);
+}
+
+.message-content.correct {
+  border-left: 4px solid var(--success-green);
+}
+
+.message-content.incorrect {
+  border-left: 4px solid var(--warning-orange);
+}
+
+/* Status message */
+.status-message {
+  text-align: center;
+  padding: 12px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-style: italic;
+}
+
+/* Status message in input area */
+.input-area .status-message {
+  position: relative;
+  z-index: 1;
+  color: #333;
+  font-weight: 500;
+}
+
+/* Input area */
+.input-area {
+  border-top: 1px solid rgba(221, 221, 221, 0.5);
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #b8c9f5 0%, #d4b5e8 50%, #f5c9e0 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.input-area::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.4) 0%, transparent 50%),
+    radial-gradient(circle at 30% 70%, rgba(255, 255, 255, 0.3) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.current-question {
+  padding: 12px 16px;
+  background: white;
+  border-radius: 12px;
+  border-left: 4px solid var(--primary-blue);
+  font-weight: 500;
+  font-size: 14px;
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.input-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Record button */
+.record-btn {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  font-size: 24px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: 4px solid white;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  transition: all 0.3s ease;
+  font-weight: 600;
+}
+
+.record-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+}
+
+.record-btn:active {
+  transform: scale(0.95);
+}
+
+.record-btn.recording {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 8px 30px rgba(245, 87, 108, 0.7);
+    transform: scale(1.05);
+  }
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .header {
+    padding: 12px 16px;
+  }
+
+  .settings-panel {
+    width: 100%;
+  }
+
+  .chat-messages {
+    padding: 16px;
+  }
+
+  .message {
+    max-width: 90%;
+  }
+
+  .input-area {
+    padding: 12px 16px;
+  }
+
+  .character-btn {
+    min-width: 150px;
+    width: 150px;
+    min-height: 160px;
+    padding: 20px 16px;
+  }
+
+  .avatar img {
+    width: 85px;
+    height: 85px;
+  }
+
+  .avatar .name {
+    font-size: 14px;
+  }
+}
+
+/* Accessibility */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header with settings -->
+    <div class="header">
+      <h1 class="title">🎓 Voice Learning Assistant</h1>
+
+      <div class="settings-panel">
+        <!-- Character selection -->
+        <div class="characters" role="group" aria-label="Choose your tutor">
+          <button class="character-btn" id="char-pirateparrot" data-character="pirateparrot" aria-pressed="false" title="Choose PirateParrot">
+            <div class="avatar">
+              <img src="/images/pirateparrot.png" alt="PirateParrot" />
+              <span class="name">PirateParrot</span>
+            </div>
+          </button>
+
+          <button class="character-btn" id="char-sunnysquirrel" data-character="sunnysquirrel" aria-pressed="false" title="Choose SunnySquirrel">
+            <div class="avatar">
+              <img src="/images/sunnysquirrel.png" alt="SunnySquirrel" />
+              <span class="name">SunnySquirrel</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Subject selection -->
+        <div class="subject-row" role="group" aria-label="Choose subject">
+          <button class="subject-btn" data-subject="math">
+            📐 Math
+          </button>
+          <button class="subject-btn" data-subject="english">
+            📚 English
+          </button>
+        </div>
+
+        <!-- Name input -->
+        <div class="name-input-group">
+          <input id="childName" placeholder="Child's name" aria-label="Child's name" />
+          <button id="saveName">Start</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat container -->
+    <div class="chat-container">
+      <!-- Chat messages -->
+      <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-label="Chat conversation">
+        <div class="status-message" id="welcomeMessage">
+          👋 Welcome! Choose a character, subject, and enter the child's name to start learning.
+        </div>
+      </div>
+
+      <!-- Input area -->
+      <div class="input-area">
+        <div class="current-question" id="currentQuestion" hidden>
+          <strong>Question:</strong> <span id="questionText"></span>
+        </div>
+
+        <div class="input-controls">
+          <button id="recordBtn" class="record-btn" title="Hold to speak" aria-label="Hold to record your answer">
+            🎤
+          </button>
+        </div>
+
+        <div id="audioStatus" class="status-message" hidden></div>
+      </div>
+    </div>
+
+    <audio id="player" hidden></audio>
+    <!-- Dev console removed for production - logs still available in browser console (F12) -->
+  </div>
+
+  <script>
+    // UI helper script for chat-based interface
+    (function(){
+      const charButtons = document.querySelectorAll('.character-btn');
+      const subjectButtons = document.querySelectorAll('.subject-btn');
+      const childNameInput = document.getElementById('childName');
+      const saveBtn = document.getElementById('saveName');
+      const chatMessages = document.getElementById('chatMessages');
+      const currentQuestion = document.getElementById('currentQuestion');
+      const questionText = document.getElementById('questionText');
+      const audioStatus = document.getElementById('audioStatus');
+      const recordBtn = document.getElementById('recordBtn');
+      const devConsole = document.getElementById('devConsole');
+      const welcomeMessage = document.getElementById('welcomeMessage');
+
+      // current selected character and subject (kept in dataset so client script can read it)
+      const STATE = { character: 'pirateparrot', childName: '', subject: 'math' };
+
+      function logDebug(...args){
+        console.log(...args);
+        // Dev console removed - logs only go to browser console (F12)
+      }
+
+      // Add message to chat
+      function addMessage(text, type = 'assistant', correct = null) {
+        // Remove welcome message if it exists
+        if (welcomeMessage && !welcomeMessage.hidden) {
+          welcomeMessage.hidden = true;
+        }
+
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${type}`;
+
+        const avatarDiv = document.createElement('div');
+        avatarDiv.className = 'message-avatar';
+
+        if (type === 'user') {
+          avatarDiv.textContent = STATE.childName ? STATE.childName.charAt(0).toUpperCase() : '👤';
+        } else {
+          avatarDiv.textContent = STATE.character === 'pirateparrot' ? '🦜' : '🐿️';
+        }
+
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'message-content';
+        if (correct === true) contentDiv.classList.add('correct');
+        if (correct === false) contentDiv.classList.add('incorrect');
+        contentDiv.textContent = text;
+
+        messageDiv.appendChild(avatarDiv);
+        messageDiv.appendChild(contentDiv);
+        chatMessages.appendChild(messageDiv);
+
+        // Auto scroll to bottom
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      // Initialize default selected visually
+      function selectChar(key){
+        STATE.character = key;
+        charButtons.forEach(btn => {
+          const c = btn.dataset.character;
+          const sel = (c === key);
+          btn.classList.toggle('selected', sel);
+          btn.setAttribute('aria-pressed', sel ? 'true' : 'false');
+        });
+      }
+
+      function selectSubject(key){
+        STATE.subject = key;
+        subjectButtons.forEach(btn => {
+          const s = btn.dataset.subject;
+          const sel = (s === key);
+          btn.classList.toggle('selected', sel);
+        });
+      }
+
+      charButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const c = btn.dataset.character;
+          selectChar(c);
+        });
+      });
+
+      subjectButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = btn.dataset.subject;
+          selectSubject(s);
+        });
+      });
+
+      // Attempt to "unlock" audio and request mic permission as a result of user gesture.
+      async function requestPermissionsAndUnlockAudio(){
+        audioStatus.hidden = false;
+        audioStatus.textContent = 'Requesting microphone permission...';
+        try {
+          // request microphone access (user gesture)
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          // stop tracks immediately - client will open its own stream later
+          stream.getTracks().forEach(t => t.stop());
+          audioStatus.textContent = '✅ Microphone ready';
+        } catch (err) {
+          audioStatus.textContent = '❌ Microphone permission denied';
+          console.warn('getUserMedia failed', err);
+          return false;
+        }
+
+        // Unlock audio by resuming AudioContext and briefly playing a short beep (very short)
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) {
+            audioStatus.textContent = '⚠️ AudioContext unavailable';
+            return true;
+          }
+          const ctx = new AC();
+          if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+            await ctx.resume();
+          }
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = 'sine';
+          o.frequency.value = 440;
+          g.gain.value = 0.0001; // practically silent but counts as user-initiated audio
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.start();
+          setTimeout(()=>{ try{ o.stop(); g.disconnect(); o.disconnect(); }catch(e){} }, 60);
+          audioStatus.textContent = '✅ Ready to start! Hold the button to speak.';
+          return true;
+        } catch (err) {
+          console.warn('Audio unlock failed', err);
+          audioStatus.textContent = '⚠️ Audio unlock failed';
+          return false;
+        }
+      }
+
+      // Save button: store name + character selection, request permissions and dispatch an event so client script can continue
+      saveBtn.addEventListener('click', async (ev) => {
+        const name = (childNameInput.value || '').trim();
+        if (!name) {
+          audioStatus.hidden = false;
+          audioStatus.textContent = '⚠️ Please enter the child\'s name';
+          childNameInput.focus();
+          return;
+        }
+        STATE.childName = name;
+        logDebug('Saved childName', name, 'character', STATE.character, 'subject', STATE.subject);
+
+        const ok = await requestPermissionsAndUnlockAudio();
+        if (ok) {
+          // Dispatch a custom event to let external client script know save happened.
+          const event = new CustomEvent('voicebot-ready', { detail: { childName: STATE.childName, character: STATE.character, subject: STATE.subject } });
+          window.dispatchEvent(event);
+
+          // For backward compatibility, also set global variables the old client code might read
+          window.voicebot = window.voicebot || {};
+          window.voicebot.childName = STATE.childName;
+          window.voicebot.character = STATE.character;
+          window.voicebot.subject = STATE.subject;
+
+          // Disable settings after start
+          childNameInput.disabled = true;
+          saveBtn.disabled = true;
+          saveBtn.textContent = 'Started';
+        } else {
+          audioStatus.textContent = '❌ Could not enable audio/microphone. Check browser permissions.';
+        }
+      });
+
+      // Quick UX: allow clicking the record button if client script not yet wired - show helpful message
+      recordBtn.addEventListener('mousedown', () => {
+        if (!window.voicebot || !window.voicebot.childName) {
+          audioStatus.hidden = false;
+          audioStatus.textContent = '⚠️ Please enter name and click Start first';
+        }
+      });
+
+      // initialize default selection
+      selectChar('pirateparrot');
+      selectSubject('math');
+
+      // Expose a small helper so the client script can set UI state
+      window.__voicebot_ui = {
+        addMessage: addMessage,
+
+        setQuestion: (question) => {
+          if (question) {
+            currentQuestion.hidden = false;
+            questionText.textContent = question;
+          } else {
+            currentQuestion.hidden = true;
+          }
+        },
+
+        setStatus: (status) => {
+          if (status) {
+            audioStatus.hidden = false;
+            audioStatus.textContent = status;
+          }
+        },
+
+        setRecording: (isRecording) => {
+          if (isRecording) {
+            recordBtn.classList.add('recording');
+            recordBtn.textContent = '⏹️';
+          } else {
+            recordBtn.classList.remove('recording');
+            recordBtn.textContent = '🎤';
+          }
+        },
+
+        // Legacy support
+        setUI: ({ question, feedback, status, audioBlocked=false } = {}) => {
+          if (question != null) {
+            window.__voicebot_ui.setQuestion(question);
+          }
+          if (feedback != null) {
+            window.__voicebot_ui.addMessage(feedback, 'assistant');
+          }
+          if (status != null) {
+            window.__voicebot_ui.setStatus(status);
+          }
+          if (audioBlocked) {
+            audioStatus.hidden = false;
+            audioStatus.textContent = '❌ Audio blocked. Allow microphone/audio in browser settings.';
+          }
+        }
+      };
+
+      // Expose small helper for tests
+      window.getSelectedCharacter = () => STATE.character;
+      window.getChildName = () => STATE.childName;
+
+      // UI helper loaded - logs only in browser console
+      logDebug('UI helper loaded. Enter name and click Start to begin.');
+    })();
+  </script>
+
+  <!-- main client script (your app logic) -->
+  <script src="voicebot-client-chat.js"></script>
+</body>
+</html>

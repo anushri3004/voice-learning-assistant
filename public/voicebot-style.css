@@ -1,0 +1,48 @@
+/* public/voicebot-style.css */
+body { font-family: Arial, sans-serif; background: #f6f7fb; color: #222; display:flex; justify-content:center; padding:24px; }
+.app { width: 420px; margin: 12px; background: #fff; border-radius: 12px; padding: 18px; box-shadow: 0 6px 18px rgba(10,10,20,0.06); }
+.title { text-align:center; margin:6px 0 12px 0; font-size:20px; }
+.characters { display:flex; justify-content:space-around; margin-bottom:12px; gap:8px; }
+.character-btn { border:2px solid #eee; border-radius:10px; padding:6px; background:#fff; cursor:pointer; width:160px; text-align:center; }
+.character-btn.selected { border-color:#7daaff; box-shadow:0 6px 12px rgba(125,170,255,0.12); }
+.avatar { width:64px; height:64px; display:flex; align-items:center; justify-content:center; border-radius:50%; font-weight:700; color:white; }
+.circle { width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+.peppa { background:#ff7aa2; }
+.bluey { background:#7aa8ff; }
+.name-row { display:flex; gap:8px; align-items:center; margin-bottom:12px; }
+.name-row label { width:80px; }
+.name-row input { flex:1; padding:8px; border-radius:8px; border:1px solid #ddd; }
+.status-row { min-height:56px; margin-bottom:12px; }
+#status { font-weight:600; }
+.question { margin-top:8px; color:#333; font-size:18px; font-weight:600; min-height:60px; }
+.feedback { margin-top:6px; color:#555; }
+.recorder-row { display:flex; justify-content:center; margin-top:12px; }
+.record-btn { width:220px; height:220px; border-radius:50%; background:#ff7aa2; color:white; font-size:20px; border:none; box-shadow:0 12px 24px rgba(0,0,0,0.12); cursor:pointer; }
+.record-btn.recording { background:#ff4a74; transform:scale(0.98); }
+.dev-console { margin-top:10px; font-size:12px; background:#fafafa; padding:8px; border-radius:6px; border:1px dashed #eee; max-height:120px; overflow:auto; }
+
+/* chat message bubbles */
+.msg { margin:8px 0; padding:10px 12px; border-radius:12px; max-width:85%; }
+.msg.assistant { background:#f1f5f9; color:#111; text-align:left; border:1px solid #eee; }
+.msg.user { background:#d1ffd8; color:#042; text-align:right; margin-left:auto; }
+/* ---------- small avatar layout fixes (add this) ---------- */
+/* make the avatar button area a fixed box so layout doesn't shift */
+.avatar {
+  width: 88px;             /* avatar container width */
+  height: 88px;            /* avatar container height */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;        /* keep images contained */
+  border-radius: 10px;
+}
+
+/* ensure <img> inside .avatar stays small and won't resize layout */
+.avatar img {
+  width: 64px !important;
+  height: 64px !important;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+

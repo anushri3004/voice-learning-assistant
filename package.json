@@ -1,0 +1,21 @@
+{
+  "name": "voicebot-demo",
+  "version": "1.0.0",
+  "description": "Simple Peppa/Bluey voice bot demo (Whisper → GPT → TTS)",
+  "main": "server/voicebot-server.js",
+  "scripts": {
+    "start": "node server/voicebot-server.js"
+  },
+  "dependencies": {
+    "@langchain/community": "^0.3.57",
+    "@langchain/openai": "^0.6.14",
+    "axios": "^1.12.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.21.2",
+    "faiss-node": "^0.5.1",
+    "langchain": "^0.3.35",
+    "multer": "^1.4.4",
+    "openai": "^4.104.0"
+  }
+}
